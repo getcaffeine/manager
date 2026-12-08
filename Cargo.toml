@@ -1,0 +1,21 @@
+[package]
+name = "caffeine-manager"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+axum = "0.8.9"
+chrono = "0.4.45"
+futures = "0.3.34"
+getrandom = "0.4.4"
+rust-embed = { version = "8.14.0", features = ["mime-guess"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.157"
+serde_yaml = "0.9.34"
+tokio = { version = "1.54.1", features = ["full"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
