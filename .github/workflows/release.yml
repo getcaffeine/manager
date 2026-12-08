@@ -1,6 +1,5 @@
-# A tag v1.2.3 publishes getcaffeine/manager:1.2.3, :1.2, :latest on Docker Hub and GHCR,
-# for linux/amd64 and linux/arm64, each built on its own native runner.
-# Secrets: DOCKERHUB_USERNAME, DOCKERHUB_TOKEN (GHCR uses GITHUB_TOKEN).
+# A tag v1.2.3 publishes ghcr.io/getcaffeine/manager:1.2.3, :1.2, :latest for linux/amd64 and
+# linux/arm64, each built on its own native runner. No secret: GITHUB_TOKEN pushes to GHCR.
 name: release
 on:
   push:
@@ -12,9 +11,7 @@ permissions:
   packages: write
 
 env:
-  IMAGES: |
-    docker.io/getcaffeine/manager
-    ghcr.io/getcaffeine/manager
+  IMAGE: ghcr.io/getcaffeine/manager
 
 jobs:
   build:
@@ -31,10 +28,6 @@ jobs:
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - uses: docker/login-action@v3
-        with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
@@ -42,7 +35,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           platforms: ${{ matrix.platform }}
-          outputs: type=image,"name=docker.io/getcaffeine/manager,ghcr.io/getcaffeine/manager",push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha,scope=${{ matrix.platform }}
           cache-to: type=gha,mode=max,scope=${{ matrix.platform }}
       - run: |
@@ -68,17 +61,13 @@ jobs:
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - uses: docker/login-action@v3
-        with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.IMAGES }}
+          images: ${{ env.IMAGE }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
@@ -86,14 +75,9 @@ jobs:
           labels: |
             org.opencontainers.image.title=caffeine manager
             org.opencontainers.image.description=Your caffeine runs in a browser, live and read-only
-      - name: One multi-arch image per registry
+      - name: One multi-arch image
         working-directory: /tmp/digests
         run: |
-          for image in docker.io/getcaffeine/manager ghcr.io/getcaffeine/manager; do
-            docker buildx imagetools create \
-              $(jq -cr --arg i "$image" '.tags | map(select(startswith($i + ":"))) | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
-              $(printf "$image@sha256:%s " *)
-          done
-      - run: |
-          docker buildx imagetools inspect docker.io/getcaffeine/manager:${{ steps.meta.outputs.version }}
-          docker buildx imagetools inspect ghcr.io/getcaffeine/manager:${{ steps.meta.outputs.version }}
+          docker buildx imagetools create $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
+            $(printf "$IMAGE@sha256:%s " *)
+      - run: docker buildx imagetools inspect $IMAGE:${{ steps.meta.outputs.version }}

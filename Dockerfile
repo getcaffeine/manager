@@ -1,5 +1,5 @@
 # caffeine manager: one static binary (the web app inside) on an empty image.
-#   docker build -t getcaffeine/manager .
+#   docker build -t ghcr.io/getcaffeine/manager .
 
 FROM node:24-alpine AS web
 WORKDIR /web

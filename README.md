@@ -5,11 +5,9 @@ Your [caffeine](https://getcaffeine.dev) runs in a browser: live and read-only. 
 ```sh
 docker run -d --name caffeine-manager \
   -v ~/.caffeine:/data:ro -v caffeine-manager:/state \
-  -p 127.0.0.1:7878:7878 getcaffeine/manager
+  -p 127.0.0.1:7878:7878 ghcr.io/getcaffeine/manager
 docker logs caffeine-manager     # open the link it prints
 ```
-
-The same image is on GitHub: `ghcr.io/getcaffeine/manager`.
 
 ![The morning page](docs/today.png)
 
@@ -60,4 +58,4 @@ MANAGER_TOKEN=dev-token-0123456789 cargo run   # the API on :7878
 cd web && npm run dev                          # the app on :5173, /api proxied
 ```
 
-`cargo test` checks the readers. A tag `v*` publishes the image for amd64 and arm64 to Docker Hub and GHCR ([release.yml](.github/workflows/release.yml)).
+`cargo test` checks the readers. A tag `v*` publishes the image for amd64 and arm64 to GHCR ([release.yml](.github/workflows/release.yml)).
